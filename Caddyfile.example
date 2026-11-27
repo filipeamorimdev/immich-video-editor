@@ -1,0 +1,5 @@
+# Optional: only needed if you use Immich away from home and want editing to work there too.
+# Then set "Editor service URL" in the extension to https://video-editor.example.com
+video-editor.example.com {
+	reverse_proxy immich_video_editor:3005
+}

@@ -1,0 +1,21 @@
+# Add this service to the docker-compose.yml that runs Immich, so it shares Immich's network
+# and can reach the server as http://immich-server:2283.
+services:
+  immich-video-editor:
+    container_name: immich_video_editor
+    image: ghcr.io/filipeamorimdev/immich-video-editor:latest   # or :edge for the latest main build
+    # build: ./immich-video-editor/server   # alternative: build from source
+    environment:
+      IMMICH_URL: http://immich-server:2283   # how this container reaches Immich (internal URL)
+      VIDEO_CODEC: h264      # h264 (fast, plays everywhere) or hevc (smaller, keeps iPhone HDR)
+      # CRF: 18              # quality for re-encodes; lower = better/larger (default 18 for h264, 22 for hevc)
+      # PRESET: veryfast     # x264/x265 preset; slower = smaller files, longer waits
+      # CONCURRENCY: 1       # videos rendered at the same time
+    volumes:
+      - video-editor-work:/work   # scratch space + edit history (needed for Revert); keep it persistent
+    ports:
+      - "3005:3005"
+    restart: unless-stopped
+
+volumes:
+  video-editor-work:

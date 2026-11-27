@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Immich Video Editor</title>
+  <style>
+    :root { color-scheme: light dark; --accent: #4250af; --ok: #1a7f37; --bad: #c62828; }
+    body { font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 20px; }
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    p.lead { margin-top: 0; opacity: .75; }
+    label { display: block; font-weight: 600; margin: 22px 0 6px; }
+    input { width: 100%; box-sizing: border-box; padding: 10px 12px; font: inherit; border: 1px solid #8886; border-radius: 8px; background: transparent; }
+    .hint { font-size: 13px; opacity: .7; margin-top: 6px; }
+    .row { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+    button { font: inherit; padding: 9px 18px; border-radius: 999px; border: 1px solid #8886; background: transparent; cursor: pointer; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    #status { margin-top: 18px; white-space: pre-wrap; font-size: 14px; }
+    .ok { color: var(--ok); } .bad { color: var(--bad); }
+    hr { border: 0; border-top: 1px solid #8884; margin: 32px 0; }
+  </style>
+</head>
+<body>
+  <h1>Immich Video Editor</h1>
+  <p class="lead">Adds an <b>Edit</b> button to videos in Immich for trimming, cropping and rotating. The editor container does the processing.</p>
+
+  <label for="immichUrl">Immich URL</label>
+  <input id="immichUrl" type="url" placeholder="https://photos.example.com" autocomplete="off" />
+  <div class="hint">The address you open Immich at in this browser.</div>
+
+  <label for="editorUrl">Editor service URL</label>
+  <input id="editorUrl" type="url" placeholder="http://192.168.1.10:3005" autocomplete="off" />
+  <div class="hint">Where the immich-video-editor container is reachable from this computer.</div>
+
+  <div class="row">
+    <button id="save" class="primary">Save</button>
+    <button id="test">Test connection</button>
+  </div>
+  <div id="status"></div>
+
+  <hr />
+  <label>Immich API key</label>
+  <div class="hint" id="keyInfo"></div>
+  <div class="row"><button id="forget">Forget API key</button></div>
+
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Immich Video Editor",
+  "version": "0.0.1",
+  "description": "Trim, crop and rotate videos right inside Immich, like Apple Photos. Requires the immich-video-editor container.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage", "scripting"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "Immich Video Editor settings"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "immich-video-editor@local",
+      "strict_min_version": "128.0"
+    }
+  }
+}
