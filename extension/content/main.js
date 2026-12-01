@@ -56,17 +56,10 @@
       <button class="ive-fab" data-ive="edit" hidden>${svg(MDI.tune)}<span>Edit</span></button>
       <button class="ive-fab" data-ive="revert" hidden>${svg(MDI.restore)}<span>Revert</span></button>
     </div>
-    <div class="ive-speed" hidden>
-      <button class="ive-fab" data-ive="speed" aria-haspopup="menu" aria-expanded="false" title="Playback speed"><span>1×</span></button>
-      <div class="ive-speed-menu" role="menu" hidden>${(globalThis.IVE_RATES || [1]).map((r) => `<button role="menuitemradio" aria-checked="false" data-rate="${r}">${r}×</button>`).join('')}</div>
-    </div>
     <div class="ive-toasts"></div>`;
   document.documentElement.appendChild(host);
   const pills = { edit: ui.querySelector('[data-ive=edit]'), revert: ui.querySelector('[data-ive=revert]') };
   const toasts = ui.querySelector('.ive-toasts');
-  const speedBox = ui.querySelector('.ive-speed');
-  const speedBtn = ui.querySelector('[data-ive=speed]');
-  const speedMenu = ui.querySelector('.ive-speed-menu');
 
   // ---------- state ----------
   let currentId = null;
@@ -139,63 +132,39 @@
       const native = Boolean(nav?.querySelector(`:scope > [data-ive="${name}"]`));
       pills[name].hidden = !w[name] || native;
     }
-    syncSpeed();
   }
 
-  // ---------- playback speed in Immich's own viewer ----------
-  // One speed is shared by the viewer and the editor preview, and it sticks across videos and reloads.
+  // ---------- playback speed ----------
+  // The speed is picked in the browser's own video menu (Chrome/Brave/Edge: ⋯ → Playback rate, Firefox: right-click → Speed).
+  // The extension remembers it, so every video and the editor preview start at that speed, across videos and reloads.
   const RATE_KEY = 'playbackRate';
+  const validRate = (r) => typeof r === 'number' && r >= 0.25 && r <= 4;
   let playbackRate = 1;
 
-  function paintSpeed() {
-    speedBtn.querySelector('span').textContent = `${playbackRate}×`;
-    for (const b of speedMenu.querySelectorAll('button')) {
-      b.setAttribute('aria-checked', String(Number(b.dataset.rate) === playbackRate));
-    }
+  function applyRate(video) {
+    video.defaultPlaybackRate = playbackRate; // what the browser resets to when the next video loads
+    if (video.playbackRate !== playbackRate) video.playbackRate = playbackRate;
   }
-  function applyRateToPage() {
-    document.querySelectorAll('video').forEach((v) => { v.playbackRate = playbackRate; });
-  }
-  function setRate(rate, { persist = true } = {}) {
-    if (!(globalThis.IVE_RATES || []).includes(rate)) return;
+  function setRate(rate) {
+    if (!validRate(rate) || rate === playbackRate) return;
     playbackRate = rate;
-    if (persist) ext.storage.local.set({ [RATE_KEY]: rate });
-    paintSpeed();
-    applyRateToPage();
+    ext.storage.local.set({ [RATE_KEY]: rate });
+    document.querySelectorAll('video').forEach(applyRate);
   }
   ext.storage.local.get(RATE_KEY).then((v) => {
-    if (globalThis.IVE_RATES?.includes(v[RATE_KEY])) playbackRate = v[RATE_KEY];
-    paintSpeed();
-    applyRateToPage();
+    if (validRate(v[RATE_KEY])) playbackRate = v[RATE_KEY];
+    document.querySelectorAll('video').forEach(applyRate);
   });
-  // Videos that load or start in the viewer take the chosen speed (the editor's own video lives in its shadow root).
+  // Videos that load or start take the remembered speed, and a speed picked in a video's own menu is remembered.
+  // The editor's video lives in its shadow root, so its events don't reach here; it reports through onRateChange.
   for (const type of ['loadedmetadata', 'play']) {
     document.addEventListener(type, (e) => {
-      if (e.target instanceof HTMLVideoElement && e.target.playbackRate !== playbackRate) e.target.playbackRate = playbackRate;
+      if (e.target instanceof HTMLVideoElement) applyRate(e.target);
     }, true);
   }
-  function syncSpeed() {
-    const shown = !editorOpen && VIEWER_RE.test(location.pathname)
-      && [...document.querySelectorAll('video')].some((v) => v.offsetWidth > 0 && v.offsetHeight > 0);
-    speedBox.hidden = !shown;
-    if (!shown) {
-      speedMenu.hidden = true;
-      speedBtn.setAttribute('aria-expanded', 'false');
-    }
-  }
-  speedBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    speedMenu.hidden = !speedMenu.hidden;
-    speedBtn.setAttribute('aria-expanded', String(!speedMenu.hidden));
-  });
-  speedMenu.addEventListener('click', (e) => {
-    const rate = Number(e.target.closest('button')?.dataset.rate);
-    if (!rate) return;
-    setRate(rate);
-    speedMenu.hidden = true;
-    speedBtn.setAttribute('aria-expanded', 'false');
-  });
-  document.addEventListener('click', () => { speedMenu.hidden = true; });
+  document.addEventListener('ratechange', (e) => {
+    if (e.target instanceof HTMLVideoElement && e.target.playbackRate !== playbackRate) setRate(e.target.playbackRate);
+  }, true);
 
   // ---------- route watching ----------
   async function loadEditInfo(id) {

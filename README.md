@@ -75,6 +75,13 @@ Open any video in Immich and click the **Edit** icon (sliders) in the top bar, o
 
 After you save, the editor closes and a progress toast appears. Keep browsing; when it's done, click **View**.
 
+### Playback speed
+
+Pick a speed in the browser's own video menu: **⋯ → Playback rate** in Chrome, Brave and Edge, or
+**right-click → Speed** in Firefox. The extension remembers it, so every video you open, and the editor preview,
+plays at that speed until you change it. The **Speed** menu in the editor changes the same setting.
+Speed only affects playback: saved videos always play at normal speed.
+
 ### Save Video vs Save as New Clip
 
 | | Save Video (replace) | Save as New Clip |

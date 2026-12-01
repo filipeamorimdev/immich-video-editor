@@ -9,9 +9,8 @@
     rotate: '<svg viewBox="0 0 24 24"><path d="M3 4v5h5"/><path d="M3.5 9A8.5 8.5 0 1 1 5 16"/><rect x="9" y="9" width="7" height="7" rx="1"/></svg>',
     flip: '<svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7 3 17h5z"/><path d="M16 7l5 10h-5z"/></svg>',
   };
-  // Playback speeds, shared with the viewer's speed control (main.js).
-  const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
-  globalThis.IVE_RATES = RATES;
+  // Preview speeds. Includes every speed the browsers' own video menus offer, since main.js shares one speed with them.
+  const RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 3, 4];
   const ASPECTS = [
     { id: 'free', label: 'Freeform' },
     { id: 'original', label: 'Original' },

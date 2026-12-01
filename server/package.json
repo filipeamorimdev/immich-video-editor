@@ -1,6 +1,6 @@
 {
   "name": "immich-video-editor-server",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Processing service for the Immich Video Editor extension: trims, crops and rotates Immich videos with ffmpeg and uploads the result back to Immich.",
   "type": "module",
   "main": "src/index.js",
