@@ -5,7 +5,7 @@ import { createJob, getJob, describeAsset, revertEdit } from './jobs.js';
 import { loadStore } from './store.js';
 import { ImmichClient } from './immich.js';
 
-const VERSION = '0.0.1';
+const VERSION = '0.0.2';
 const MAX_BODY = 64 * 1024;
 
 function cors(req, res) {
