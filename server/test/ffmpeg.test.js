@@ -38,6 +38,33 @@ test('full-frame crop counts as no crop, and no-op edits are rejected', () => {
   assert.throws(() => planEncode(e, info, '/w/input.mov'), /No changes/);
 });
 
+test('remove sound alone is a lossless copy without the audio stream', () => {
+  const e = normalizeEdits({ mute: true }, 10);
+  assert.equal(e.mute, true);
+  const plan = planEncode(e, info, '/w/input.mov');
+  assert.deepEqual(plan, { reencode: false, ext: '.mov' });
+  const { args } = buildArgs(e, info, '/w/input.mov', '/w/out.mov', plan);
+  assert.ok(args.includes('copy'));
+  assert.ok(!args.includes('0:a:0?'));
+  assert.ok(!args.includes('-c:a'));
+});
+
+test('remove sound with a re-encode drops the audio stream and its codec', () => {
+  const e = normalizeEdits({ mute: true, rotate: 90 }, 10);
+  const plan = planEncode(e, info, '/w/input.mov');
+  const { args } = buildArgs(e, info, '/w/input.mov', '/w/out.mp4', plan);
+  assert.ok(args.includes('-c:v'));
+  assert.ok(!args.includes('0:a:0?'));
+  assert.ok(!args.includes('-c:a'));
+});
+
+test('audio is kept when remove sound is off', () => {
+  const e = normalizeEdits({ trim: { start: 1, end: 3 } }, 10);
+  const plan = planEncode(e, info, '/w/input.mov');
+  const { args } = buildArgs(e, info, '/w/input.mov', '/w/out.mov', plan);
+  assert.ok(args.includes('0:a:0?'));
+});
+
 test('bad input is rejected', () => {
   assert.throws(() => normalizeEdits({ trim: { start: 'x' } }, 10), /Invalid/);
   assert.throws(() => normalizeEdits({ trim: { start: 5, end: 5.01 } }, 10), /at least/);

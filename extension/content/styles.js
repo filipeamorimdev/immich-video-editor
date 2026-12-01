@@ -128,4 +128,20 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ive-toast .acts button { color: #ffd60a; font-weight: 600; padding: 4px 8px; border-radius: 8px; font: inherit; font-weight: 600; background: none; border: 0; cursor: pointer; }
 .ive-toast .acts button:hover { background: #ffffff14; }
 .ive-toast .x { color: #98989f; font-size: 16px; line-height: 1; padding: 2px 6px; background: none; border: 0; cursor: pointer; }
+
+/* Dropdowns in the editor */
+.ive-select { font: inherit; font-size: 13px; color: var(--text); background: var(--panel2); border: 1px solid #ffffff1f; border-radius: 8px; padding: 4px 6px; cursor: pointer; }
+.ive-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ive-select option { background: #1c1c1e; color: #f5f5f7; }
+
+/* Playback speed pill for Immich's own viewer (bottom-left, outside the editor) */
+.ive-speed { position: fixed; left: 16px; bottom: 16px; z-index: 2147483645; }
+.ive-speed[hidden] { display: none; }
+.ive-speed .ive-fab { min-width: 64px; justify-content: center; font-variant-numeric: tabular-nums; }
+.ive-speed-menu { position: absolute; left: 0; bottom: calc(100% + 8px); min-width: 120px; padding: 6px; border-radius: 14px; display: flex; flex-direction: column; gap: 2px;
+  background: rgba(30,30,32,.94); border: 1px solid #ffffff2e; box-shadow: 0 12px 40px #0008; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.ive-speed-menu[hidden] { display: none; }
+.ive-speed-menu button { text-align: left; padding: 7px 12px; border-radius: 10px; color: #f5f5f7; font: 600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.ive-speed-menu button:hover { background: #ffffff1f; }
+.ive-speed-menu button[aria-checked="true"] { color: #ffd60a; }
 `;

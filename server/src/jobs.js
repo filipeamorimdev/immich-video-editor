@@ -26,7 +26,7 @@ export function createJob({ apiKey, assetId, edits, options }) {
   if (!apiKey) throw Object.assign(new Error('Missing Immich API key'), { status: 401 });
   if (!UUID.test(String(assetId))) throw Object.assign(new Error('Invalid assetId'), { status: 400 });
   if (!edits || typeof edits !== 'object') throw Object.assign(new Error('Missing edits'), { status: 400 });
-  if (!edits.trim && !edits.rotate && !edits.flipH && !edits.crop) {
+  if (!edits.trim && !edits.rotate && !edits.flipH && !edits.crop && !edits.mute) {
     throw Object.assign(new Error('No changes to save'), { status: 400 });
   }
 

@@ -9,6 +9,9 @@
     rotate: '<svg viewBox="0 0 24 24"><path d="M3 4v5h5"/><path d="M3.5 9A8.5 8.5 0 1 1 5 16"/><rect x="9" y="9" width="7" height="7" rx="1"/></svg>',
     flip: '<svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7 3 17h5z"/><path d="M16 7l5 10h-5z"/></svg>',
   };
+  // Playback speeds, shared with the viewer's speed control (main.js).
+  const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+  globalThis.IVE_RATES = RATES;
   const ASPECTS = [
     { id: 'free', label: 'Freeform' },
     { id: 'original', label: 'Original' },
@@ -78,6 +81,12 @@
           <button class="ive-tab on" data-tab="trim">Trim</button>
           <button class="ive-tab" data-tab="crop">Crop</button>
         </div>
+        <label class="ive-check" title="Preview speed only. The saved video plays at normal speed.">
+          Speed <select class="ive-select rate">${RATES.map((r) => `<option value="${r}">${r}×</option>`).join('')}</select>
+        </label>
+        <label class="ive-check" title="Leaves the audio track out of the saved video.">
+          <input type="checkbox" class="mute" /> Remove sound
+        </label>
         <div class="tools-trim" style="display:contents">
           <label class="ive-check" title="Re-encodes the video so the cut lands exactly on the chosen frame. Without it, the cut is instant and lossless but starts at the nearest keyframe.">
             <input type="checkbox" class="precise" /> Frame-accurate cut
@@ -94,7 +103,7 @@
     </div>
   </div>`;
 
-  globalThis.IVE_openEditor = function openEditor({ src, title, defaultMode = 'keep' }) {
+  globalThis.IVE_openEditor = function openEditor({ src, title, defaultMode = 'keep', initialRate = 1, onRateChange }) {
     return new Promise((resolve) => {
       const host = document.createElement('div');
       host.id = 'ive-editor-host';
@@ -109,11 +118,14 @@
         timeline: $('.ive-timeline'), strip: $('.ive-strip'), dimL: $('.ive-dim.l'), dimR: $('.ive-dim.r'), sel: $('.ive-sel'),
         gripL: $('.ive-grip.l'), gripR: $('.ive-grip.r'), playhead: $('.ive-playhead'), play: $('[data-act=play]'),
         save: $('[data-act=save]'), revert: $('[data-act=revert]'), precise: $('.precise'), preciseNote: $('.precise-note'),
-        tStart: $('.t-start'), tEnd: $('.t-end'), tLen: $('.t-len'),
+        tStart: $('.t-start'), tEnd: $('.t-end'), tLen: $('.t-len'), rate: $('.rate'), mute: $('.mute'),
       };
       if (title) $('.ive-title').textContent = title;
 
-      const s = { duration: 0, start: 0, end: 0, rotate: 0, flipH: false, crop: FULL(), aspect: 'free', tab: 'trim', precise: false, fw: 0, fh: 0, ready: false };
+      const s = {
+        duration: 0, start: 0, end: 0, rotate: 0, flipH: false, crop: FULL(), aspect: 'free', tab: 'trim', precise: false,
+        fw: 0, fh: 0, ready: false, rate: RATES.includes(initialRate) ? initialRate : 1, mute: false,
+      };
       let raf = 0;
       let closed = false;
 
@@ -166,13 +178,17 @@
         el.tStart.textContent = fmt(s.start);
         el.tEnd.textContent = fmt(s.end);
         el.tLen.textContent = `${fmt(s.end - s.start)} selected`;
-        const changed = trimmed() || geometric();
+        const changed = trimmed() || geometric() || s.mute;
         el.save.disabled = !changed;
         el.revert.disabled = !changed;
         const forced = geometric();
         el.precise.disabled = forced;
         el.precise.checked = forced || s.precise;
         el.preciseNote.textContent = forced ? 'Crop and rotate always re-encode' : '';
+        el.rate.value = String(s.rate);
+        el.mute.checked = s.mute;
+        el.video.playbackRate = s.rate;
+        el.video.muted = s.mute;
         $$('[data-aspect]').forEach((b2) => b2.classList.toggle('on', b2.dataset.aspect === s.aspect));
         $$('[data-tab]').forEach((b2) => b2.classList.toggle('on', b2.dataset.tab === s.tab));
         $('.tools-trim').style.display = s.tab === 'trim' ? 'contents' : 'none';
@@ -383,6 +399,7 @@
         s.crop = FULL();
         s.aspect = 'free';
         s.precise = false;
+        s.mute = false;
         layout();
         refresh();
       }
@@ -408,6 +425,7 @@
       function save(mode = defaultMode) {
         if (el.save.disabled) return;
         const edits = { rotate: s.rotate, flipH: s.flipH, precise: s.precise || geometric() };
+        if (s.mute) edits.mute = true;
         if (trimmed()) edits.trim = { start: +s.start.toFixed(3), end: +s.end.toFixed(3) };
         if (!isFull(s.crop)) {
           const r = (n) => +clamp(n, 0, 1).toFixed(5);
@@ -463,6 +481,15 @@
       });
       el.precise.addEventListener('change', () => {
         s.precise = el.precise.checked;
+        refresh();
+      });
+      el.rate.addEventListener('change', () => {
+        s.rate = Number(el.rate.value);
+        onRateChange?.(s.rate);
+        refresh();
+      });
+      el.mute.addEventListener('change', () => {
+        s.mute = el.mute.checked;
         refresh();
       });
       window.addEventListener('keydown', onKey, true);

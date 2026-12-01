@@ -97,6 +97,7 @@ export function normalizeEdits(raw, duration) {
     flipH,
     crop,
     precise: Boolean(raw.precise),
+    mute: Boolean(raw.mute),
   };
 }
 
@@ -104,7 +105,7 @@ export function planEncode(edits, info, inputPath) {
   const inExt = path.extname(inputPath).toLowerCase();
   const geometric = edits.rotate !== 0 || edits.flipH || edits.crop;
   const reencode = geometric || edits.precise || !COPY_SAFE_EXTS.has(inExt);
-  if (!reencode && !edits.trimmed) {
+  if (!reencode && !edits.trimmed && !edits.mute) {
     throw new Error('No changes to save');
   }
   return { reencode, ext: reencode ? '.mp4' : inExt };
@@ -113,7 +114,10 @@ export function planEncode(edits, info, inputPath) {
 export function buildArgs(edits, info, inputPath, outputPath, plan) {
   const duration = edits.end - edits.start;
   const args = ['-hide_banner', '-nostdin', '-y', '-ss', String(edits.start), '-i', inputPath, '-t', String(round(duration, 3))];
-  args.push('-map', '0:v:0', '-map', '0:a:0?', '-map_metadata', '0');
+  // "Remove sound" just leaves the audio stream out of the output.
+  args.push('-map', '0:v:0');
+  if (!edits.mute) args.push('-map', '0:a:0?');
+  args.push('-map_metadata', '0');
   const warnings = [];
 
   if (!plan.reencode) {
@@ -149,7 +153,7 @@ export function buildArgs(edits, info, inputPath, outputPath, plan) {
       args.push('-c:v', 'libx264', '-preset', config.preset, '-crf', String(config.crf));
       if (isHdr) warnings.push('The original is HDR. It was saved as SDR H.264, so colors may look flatter. Set VIDEO_CODEC=hevc to keep HDR.');
     }
-    if (info.hasAudio) args.push('-c:a', 'aac', '-b:a', config.audioBitrate);
+    if (info.hasAudio && !edits.mute) args.push('-c:a', 'aac', '-b:a', config.audioBitrate);
     args.push('-movflags', '+faststart+use_metadata_tags');
   }
 
